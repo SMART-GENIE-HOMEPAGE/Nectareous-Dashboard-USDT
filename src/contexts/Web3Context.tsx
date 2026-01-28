@@ -123,7 +123,7 @@ interface Web3ProviderProps {
 
 export const Web3Context = createContext<Web3ContextType | null>(null);
 
-const CONTRACT_ADDRESS = "0x7eFbd9A607732B551b7987CCbE9EF040Dcd2eAEb";
+const CONTRACT_ADDRESS = "0x77dDE5c8d37d5421E095aA7cE64641692700753C";
 const USDT_ADDRESS = "0x9e5AAC1Ba1a2e6aEd6b32689DFcF62A509Ca96f3"; // USDT on opBNB
 const REG_FEE = "45000000000000000000"; // 45 USDT (45 * 10^18)
 const REG_FEE_DISPLAY = "45 USDT";
