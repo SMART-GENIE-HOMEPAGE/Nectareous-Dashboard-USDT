@@ -20,19 +20,8 @@ const REGISTRY_ABI = [
   },
 ] as const;
 
-const hasClaimed = (key: string): boolean => {
-  try {
-    return localStorage.getItem(key) !== null;
-  } catch {
-    return false;
-  }
-};
-
 const ClaimBanner: React.FC = () => {
   const { account } = useWeb3();
-  const storageKey = `claimed:${account?.toLowerCase()}`;
-  // Remembers a claim made in this session, even if storage is blocked
-  const [claimedKey, setClaimedKey] = useState<string | null>(null);
   // Result of the on-chain check, kept with the wallet it belongs to
   const [registry, setRegistry] = useState<{ account: string; isRegistered: boolean } | null>(null);
 
@@ -41,24 +30,30 @@ const ClaimBanner: React.FC = () => {
     let cancelled = false;
 
     const contract = new new Web3(OPBNB_RPC_URL).eth.Contract(REGISTRY_ABI, REGISTRY_ADDRESS);
-    contract.methods
-      .isRegistered(account)
-      .call()
-      .then((result) => {
-        if (!cancelled) setRegistry({ account, isRegistered: Boolean(result) });
-      })
-      .catch((err) => {
-        console.error("Error checking claim registration:", err);
-      });
+    const checkRegistration = () => {
+      contract.methods
+        .isRegistered(account)
+        .call()
+        .then((result) => {
+          if (!cancelled) setRegistry({ account, isRegistered: Boolean(result) });
+        })
+        .catch((err) => {
+          console.error("Error checking claim registration:", err);
+        });
+    };
+
+    // Check now, and again whenever the user comes back to this tab
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") checkRegistration();
+    };
+    checkRegistration();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
 
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [account]);
-
-  if (claimedKey === storageKey || hasClaimed(storageKey)) {
-    return null;
-  }
 
   // Show only once the contract confirms this wallet is not registered
   if (!account || registry?.account !== account || registry.isRegistered) {
@@ -67,12 +62,6 @@ const ClaimBanner: React.FC = () => {
 
   const handleClaim = () => {
     window.open(CLAIM_URL, "_blank", "noopener,noreferrer");
-    try {
-      localStorage.setItem(storageKey, "1");
-    } catch {
-      // Storage blocked: the box stays hidden until the page is left
-    }
-    setClaimedKey(storageKey);
   };
 
   return (
