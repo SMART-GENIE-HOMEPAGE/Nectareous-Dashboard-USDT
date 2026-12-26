@@ -11,6 +11,7 @@ import {
 import { useMLMData } from "../hooks/useMLMData";
 import USDTValue from "../components/ui/USDTValue";
 import Income from "../components/ui/Income";
+import ClaimBanner from "../components/common/ClaimBanner";
 
 const Personal: React.FC = () => {
   const { data, loading, error } = useMLMData();
@@ -50,6 +51,8 @@ const Personal: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
+      <ClaimBanner />
+
       {/* User Information Section */}
       <div className="bg-slate-700 rounded-xl p-6 shadow-lg">
         <div className="flex items-center space-x-3 mb-6">

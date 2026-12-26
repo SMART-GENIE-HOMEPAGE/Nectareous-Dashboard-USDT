@@ -56,7 +56,7 @@ const MultiWallet: React.FC = () => {
         if (!detectedWallets.find((w) => w.uuid === info.uuid)) {
           detectedWallets.push({
             name: info.name,
-            icon: walletLogos[info.name] || "/default-wallet-icon.svg",
+            icon: info.icon || walletLogos[info.name] || "/vite.svg",
             rdns: info.rdns,
             uuid: info.uuid,
             provider,
@@ -246,8 +246,9 @@ const MultiWallet: React.FC = () => {
                   alt={wallet.name}
                   className="w-10 h-10 rounded-full mr-4"
                   onError={(e) => {
-                    (e.target as HTMLImageElement).src =
-                      "/default-wallet-icon.svg";
+                    // Fall back only once, so a failing image cannot loop
+                    const img = e.currentTarget;
+                    if (!img.src.endsWith("/vite.svg")) img.src = "/vite.svg";
                   }}
                 />
                 <div className="flex-1">

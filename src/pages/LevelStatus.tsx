@@ -4,6 +4,9 @@ import { Loader2, AlertCircle, TrendingUp } from 'lucide-react';
 import { useMLMData } from '../hooks/useMLMData';
 import USDTValue from '../components/ui/USDTValue';
 
+// Matches LEVEL_PRICE in the contract: 16.2 USDT for level 1, doubling per level
+const levelPrice = (level: number) => (162 * 2 ** (level - 1)) / 10;
+
 const LevelStatus: React.FC = () => {
   const { data, loading, error } = useMLMData();
 
@@ -38,16 +41,27 @@ const LevelStatus: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {data.levels.map((level) => (
+          {data.levels.map((level) => {
+            const price = levelPrice(level.level);
+            // Number of payments received at this level
+            const count = Math.round((level.levelIncome || 0) / price);
+
+            return (
             <div key={level.level} className="bg-slate-800 rounded-lg p-4 hover:bg-slate-750 transition-colors">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex items-start justify-between gap-2 mb-3">
                 <h3 className="text-white font-semibold">Level {level.level}</h3>
-                <div className={`px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${
-                  level.levelStat === 'active'
-                    ? 'bg-green-500 text-white'
-                    : 'bg-red-500 text-white'
-                }`}>
-                  {level.levelStat === 'active' ? 'Active' : 'Inactive'}
+                <div className="flex items-start gap-2">
+                  <div className="flex flex-col items-start gap-1">
+                    <span className="text-white text-sm">{price} USDT</span>
+                    <span className="text-white text-sm">{count} {count === 1 ? 'payment' : 'payments'}</span>
+                  </div>
+                  <div className={`px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${
+                    level.levelStat === 'active'
+                      ? 'bg-green-500 text-white'
+                      : 'bg-red-500 text-white'
+                  }`}>
+                    {level.levelStat === 'active' ? 'Active' : 'Inactive'}
+                  </div>
                 </div>
               </div>
 
@@ -61,7 +75,8 @@ const LevelStatus: React.FC = () => {
                 Income from this upgrade
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>
